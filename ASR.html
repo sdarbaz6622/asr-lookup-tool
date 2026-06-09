@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ASR Lookup Tool</title>
+
+<!-- ✅ FIXED SCRIPT TAG (IMPORTANT) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+:root {
+    --bg-1: #040404;
+    --bg-2: #0b0d12;
+    --surface: rgba(19, 19, 21, 0.92);
+    --surface-strong: #121214;
+    --surface-dark: #1b1b20;
+    --text: #f5f5f5;
+    --muted: #9aa0ab;
+    --border: rgba(255, 255, 255, 0.08);
+    --accent: #e2231a;
+    --accent-dark: #b91c1c;
+    --shadow: 0 28px 80px rgba(0, 0, 0, 0.52);
+}
+
+body {
+    margin:0;
+    min-height:100vh;
+    font-family:"Segoe UI",sans-serif;
+    color:var(--text);
+
+    background:
+    radial-gradient(circle at top right,
+    rgba(226,35,26,.18),transparent 25%),
+
+    radial-gradient(circle at bottom left,
+    rgba(226,35,26,.12),transparent 25%),
+
+    linear-gradient(135deg,#040404,#0b0d12 40%,#050608);
+
+    overflow-x:hidden;
+}
+
+.container {
+    max-width: 1220px;
+    margin: 10px auto 34px;
+    padding: 0 16px 18px;
+}
+
+.shell {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 55% 38%, rgba(226, 35, 26, 0.18), transparent 18%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    background: #050505;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    padding: 4px 8px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f6514b, #d9251d);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.topbar-note {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.hero {
+    background: linear-gradient(180deg, rgba(10, 10, 12, 0.96), rgba(8, 8, 10, 0.97));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+}
+
+.hero-top {
+    height: 2px;
+    background: linear-gradient(90deg, #111111 0%, #1b1b1f 18%, var(--accent) 18%, #ff5d54 84%, #26262b 100%);
+}
+
+.hero-inner {
+    padding: 16px 24px 18px;
+    background:
+        radial-gradient(circle at top right, rgba(226, 35, 26, 0.11), transparent 18%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.008));
+}
+
+.brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.brand-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 5px rgba(226, 35, 26, 0.14);
+}
+
+.badge {
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.hero-left {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+}
+
+.hero-copy h2 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(34px, 5vw, 58px);
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+}
+
+.hero-copy p {
+    margin: 0 0 16px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 16px;
+    line-height: 1.62;
+    max-width: 610px;
+}
+
+.hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    appearance: none;
+    text-align: left;
+}
+
+.pill.is-selected {
+    border-color: rgba(226, 35, 26, 0.72);
+    background: linear-gradient(180deg, rgba(226, 35, 26, 0.22), rgba(226, 35, 26, 0.1));
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(226, 35, 26, 0.18) inset, 0 10px 22px rgba(226, 35, 26, 0.12);
+}
+
+.pill.is-selected::before {
+    background: var(--accent);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 0 4px rgba(226, 35, 26, 0.18);
+    transform: scale(1.08);
+}
+.pill::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 35, 26, 0.5);
+    background: rgba(226, 35, 26, 0.14);
+    flex: 0 0 auto;
+}
+
+.hero-aside {
+    display: grid;
+    gap: 12px;
+}
+
+.aside-card {
+    padding: 16px 18px 16px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(29, 29, 34, 0.98), rgba(17, 17, 20, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34);
+    position: relative;
+    overflow: hidden;
+}
+
+.aside-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.aside-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.aside-copy {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.aside-strip {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #ff5f55, #2b2b2f);
+    margin-bottom: 12px;
+}
+
+.aside-card::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.03), transparent 62%);
+}
+
+.search-card {
+    margin-top: 0;
+    padding: 18px 18px 22px;
+    background: linear-gradient(180deg, rgba(13, 13, 15, 0.98), rgba(10, 10, 12, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+}
+
+.search-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+h2 {
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.section-label {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.field {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: #111114;
+    color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+input:focus {
+    border-color: rgba(226, 35, 26, 0.82);
+    box-shadow: 0 0 0 4px rgba(226, 35, 26, 0.12);
+}
+
+button {
+    padding: 14px 18px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 14px 24px rgba(226, 35, 26, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 28px rgba(226, 35, 26, 0.22);
+    filter: brightness(1.02);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #121214;
+    color: #f2f2f2;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 5px solid var(--accent);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.error {
+    border-left-color: #dc2626;
+}
+
+#stateBox {
+    margin-top: 14px;
+}
+
+.floating-up {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(180deg, #1b1b1d, #101012);
+    color: #ffffff;
+    font-size: 21px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.45);
+    text-decoration: none;
+    line-height: 1;
+}
+
+@media (max-width: 720px) {
+    .container {
+        margin: 0 auto 18px;
+        padding: 0 10px 16px;
+    }
+
+    .hero-inner,
+    .search-card {
+        padding: 22px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .brand-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .floating-up {
+        right: 14px;
+        bottom: 14px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<a class="floating-up" href="#top" aria-label="Back to top">⤴</a>
+
+<div class="container">
+
+<div class="shell" id="top">
+    <div class="topbar">
+        <div class="logo"><span class="logo-badge">Lenovo</span> <span>Enterprise Lookup</span></div>
+        <div class="topbar-note">ASR / KADM Operations</div>
+    </div>
+
+    <div class="hero">
+        <div class="hero-top"></div>
+        <div class="hero-inner">
+            <div class="brand-row">
+                <div class="brand-mark"><span class="brand-dot"></span> Lenovo enterprise lookup</div>
+                <div class="badge">ASR / KADM operations</div>
+            </div>
+
+            <div class="hero-grid">
+                <div class="hero-left">
+                    <div class="hero-copy">
+                        <div class="section-label">Control center</div>
+                        <h2>ASR & KADM Finder</h2>
+                        <p>Built to feel like a Lenovo operations console: disciplined, high-contrast, and engineered for quick account lookup with a clear fallback path.</p>
+                        <div class="hero-points">
+                            <button type="button" class="pill" id="companyModeButton" aria-pressed="false" onclick="runCompanyLookup()">Company search</button>
+                            <button type="button" class="pill" id="stateModeButton" aria-pressed="false" onclick="openStateFallback()">State fallback</button>
+                        </div>
+                    </div>
+
+                    <div class="search-card">
+                        <div class="section-label">Lookup panel</div>
+                        <div class="search-row">
+                            <div class="field">
+                                <input type="text" id="company" placeholder="Enter Company Name">
+                            </div>
+                            <button onclick="findCompany()">Search</button>
+                        </div>
+
+                        <div id="stateBox" style="display:none;">
+                            <div class="search-row">
+                                <div class="field">
+                                    <input type="text" id="state" placeholder="Enter State (e.g. Gujarat)">
+                                </div>
+                                <button onclick="findState()">Submit</button>
+                            </div>
+                        </div>
+
+                        <div id="result"></div>
+                    </div>
+                </div>
+
+                <div class="hero-aside">
+                    <div class="aside-card">
+                        <div class="aside-strip"></div>
+                        <span class="aside-label">Enterprise flow</span>
+                        <div class="aside-value">01</div>
+                        <p class="aside-copy">Enter the company name first for the fastest direct match.</p>
+                    </div>
+                    <div class="aside-card">
+                        <span class="aside-label">Fallback path</span>
+                        <div class="aside-value">02</div>
+                        <p class="aside-copy">If there is no direct match, use the state search to resolve the account from the unmapped list.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+let mapped = [];
+let unmapped = [];
+
+// ✅ Load Excel
+async function loadExcel() {
+    let res = await fetch("ASR updated.xlsx");
+    let data = await res.arrayBuffer();
+
+    let wb = XLSX.read(data, {type:'array'});
+
+    mapped = XLSX.utils.sheet_to_json(wb.Sheets["Mapped"]);
+    unmapped = XLSX.utils.sheet_to_json(wb.Sheets["Unmapped"]);
+}
+
+loadExcel();
+
+// ✅ TEXT CLEANER
+function normalize(text) {
+    return String(text).toLowerCase().replace(/\s+/g, "").trim();
+}
+
+// ✅ COMPANY SEARCH
+function findCompany() {
+    let input = normalize(document.getElementById("company").value);
+
+    let row = mapped.find(r =>
+        r["Account Name"] &&
+        normalize(r["Account Name"]).includes(input)
+    );
+
+    if(row){
+        document.getElementById("result").innerHTML = `
+        <div class="result">
+        ✅ <b>Company Found</b><br><br>
+        <b>ASR:</b> ${row["ASR"] || "N/A"} <br>
+        <b>Email:</b> ${row["ASR Email"] || "N/A"} <br>
+        <b>KADM:</b> ${row["KADM/TAM"] || "N/A"}
+        </div>
+        `;
+        document.getElementById("stateBox").style.display="none";
+    } else {
+        document.getElementById("result").innerHTML = `
+        <div class="result error">
+        ❌ Company not found. Please enter State.
+        </div>
+        `;
+        document.getElementById("stateBox").style.display="block";
+    }
+}
+
+function showResult(html) {
+    document.getElementById("result").innerHTML = html;
+    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function setSelectedMode(buttonId) {
+    document.querySelectorAll(".pill").forEach(button => {
+        button.classList.remove("is-selected");
+        button.setAttribute("aria-pressed", "false");
+    });
+
+    let selectedButton = document.getElementById(buttonId);
+    if (selectedButton) {
+        selectedButton.classList.add("is-selected");
+        selectedButton.setAttribute("aria-pressed", "true");
+    }
+}
+
+function runCompanyLookup() {
+    document.getElementById("stateBox").style.display = "none";
+    findCompany();
+}
+
+function openStateFallback() {
+    document.getElementById("stateBox").style.display = "block";
+    document.getElementById("state").focus();
+    showResult(`
+        <div class="result error">
+        ⚠️ Company search did not resolve a direct match. Enter a state to continue the fallback flow.
+        </div>
+    `);
+}
+
+function runSmartLookup() {
+    setSelectedMode("companyModeButton");
+    let companyInput = document.getElementById("company").value.trim();
+    let stateInput = document.getElementById("state").value.trim();
+
+    if (companyInput) {
+        let input = normalize(companyInput);
+
+        let row = mapped.find(r =>
+            r["Account Name"] &&
+            normalize(r["Account Name"]).includes(input)
+        );
+
+        if (row) {
+            document.getElementById("stateBox").style.display = "none";
+            showResult(`
+            <div class="result">
+            ✅ <b>Company Found</b><br><br>
+            <b>ASR:</b> ${row["ASR"] || "N/A"} <br>
+            <b>Email:</b> ${row["ASR Email"] || "N/A"} <br>
+            <b>KADM:</b> ${row["KADM/TAM"] || "N/A"}
+            </div>
+            `);
+            return;
+        }
+    }
+
+    if (stateInput) {
+        document.getElementById("stateBox").style.display = "block";
+        findState();
+        return;
+    }
+
+    openStateFallback();
+}
+
+// ✅ ✅ FINAL STATE SEARCH WITH EMAIL FIX
+function findState() {
+    let input = normalize(document.getElementById("state").value);
+
+    let row = unmapped.find(r => {
+        return Object.values(r).some(val =>
+            normalize(val).includes(input)
+        );
+    });
+
+    if (row) {
+
+        // ✅ Extract Email from messy row
+        let email = "N/A";
+        let rowText = Object.values(row).join(" ");
+
+        let match = rowText.match(/[a-zA-Z0-9._%+-]+@lenovo\.com/);
+        if (match) email = match[0];
+
+        document.getElementById("result").innerHTML = `
+        <div class="result">
+        ✅ <b>State Found</b><br><br>
+        <b>ASR:</b> ${row["ASR"] || "N/A"} <br>
+        <b>Email:</b> ${email} <br>
+        <b>KADM:</b> ${row["ASM"] || "N/A"}
+        </div>
+        `;
+    } else {
+        document.getElementById("result").innerHTML = `
+        <div class="result error">
+        ❌ No match found
+        </div>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
